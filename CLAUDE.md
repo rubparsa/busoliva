@@ -68,7 +68,7 @@ PWA no oficial per a consultar el servei especial d’autobús entre el poble i 
 - Decisió de l’usuari: no s’afig l’avís «no és oficial» en la pantalla principal.
 - `CLAUDE.md` es manté en el repositori però no es publica en el web (exclòs en el workflow).
 - Corregit: el traçat de la 8 a la 9 va pel carrer de l’Aigua Blanca i la Comarca de la Marina, segons l’usuari.
-- Tot està fusionat en `main` i pujat a GitHub el 18-11-2026; no queden altres branques. El desplegament en Pages falla des d’aleshores: GitHub considera «en curs» el desplegament cancel·lat `a83abad` i rebutja els nous (el web encara serveix `VERSIO` 16). Queda: tornar a publicar quan GitHub l’allibere, confirmar la redacció de `proper.enCami` i de `sobre.estimades`, i fer les proves en mòbil real.
+- Tot està fusionat en `main` i pujat a GitHub el 18-11-2026; no queden altres branques. El desplegament en Pages, bloquejat aquell dia, torna a funcionar: el 29-12-2026 es va publicar la `VERSIO` 20. Queda: confirmar la redacció de `proper.enCami` i de `sobre.estimades`, i fer les proves en mòbil real.
 
 - Fet el 29-12-2026 en la branca `horaris-linies-noves`, ja integrat en `main`: avís de les línies noves en la portada i pàgina `horaris/` (platja, 1A, 1B i 7) en tres idiomes. Els horaris ixen plegats, amb un símbol a l’esquerra per a obrir-los, i fan d’índex.
 - Fet el 29-12-2026 en la mateixa branca, ja integrat en `main`: interfície polida segons la guia del skill `polir-ui` (desat en `~/.claude/skills`). Sense vores de color a l’esquerra, menys text, botó d’ubicació dalt de tot, i tota la fila de «Línia» i tota la targeta «A l’altra vorera» es poden tocar. `VERSIO` és `20`. Les 33 proves passen.
