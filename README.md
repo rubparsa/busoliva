@@ -6,15 +6,16 @@ L'app **no sap on és l'autobús**: tot es calcula a partir de l'horari oficial,
 
 ## Què fa
 
-- **Pròxim bus**: la parada més propera (o la triada), un compte enrere, l'hora i les 3 passades següents. Avisa de l'últim bus del dia i de quan ja no en queden.
-- **Parada més propera**: amb la ubicació del mòbil, que no ix del dispositiu. Mostra 2 alternatives, la distància i els minuts a peu (pel carrer si hi ha xarxa de carrers; si no, línia recta × 1,3 marcada «aprox.»), i avisa si no arribes a temps. També hi ha un selector i una cerca per nom o número.
+- **Pròxim bus**: la parada més pròxima (o la triada), un compte enrere, l'hora i les 3 passades següents. Avisa de l'últim bus del dia i de quan ja no en queden.
+- **Parada més pròxima**: amb la ubicació del mòbil, que no ix del dispositiu. Mostra 2 alternatives, la distància i els minuts a peu (pel carrer si hi ha xarxa de carrers; si no, línia recta × 1,3 marcada «aprox.»), i avisa si no arribes a temps. També hi ha un selector i una cerca per nom o número.
 - **On vols anar?**: tria la parada del sentit correcte (és un circuit) i dona l'hora d'arribada aproximada.
 - **Horari complet**: dues taules (de dilluns a divendres; dissabtes, diumenges i festius) amb la pròxima eixida destacada.
+- **Tots els horaris en una pàgina** (`horaris/`): el bus de la platja i les línies 1A (Oliva–Gandia), 1B (Pego–Oliva–Gandia) i 7 (Vilallonga–Oliva), que comencen el 7 de gener de 2027. Els apartats ixen plegats; `horaris/#1a` (o `#platja`, `#1b`, `#7`, `#parades`) n'obri un directament.
 - **Mapa** (Leaflet i OpenStreetMap; necessita connexió) i **diagrama de la línia** (funciona sense connexió).
 - **Avisos** amb data d'inici i de fi i bàner del servei temporal. La data de comprovació i l'enllaç a la font són en «Sobre l'app» i en els cartells.
 - **Tres idiomes**: valencià (per defecte), castellà i anglès. Es recorda l'idioma triat.
 - **Sense connexió**: funciona tot menys el mapa i avisa de la data de les dades desades. Avisa quan hi ha una versió nova i explica com instal·lar-la en iOS.
-- **Parada de l'altra vorera**: en les parades que tenen una germana a l'altra vorera (5/14, 6/13, 7/12), l'app la mostra amb el seu sentit i les parades següents.
+- **Parada de l'altra vorera**: en les parades que tenen una germana a l'altra vorera (5/14, 6/13, 7/12), l'app la mostra amb el seu sentit, i tota la targeta porta a eixa parada.
 - **Favorites** (fins a 3), **compartir una parada** (`?parada=N`), **cartells A4 amb codi QR** (`cartells.html`).
 - En la capçalera: **alt contrast**, **text gran**, **mode fosc** (per defecte segueix el del mòbil) i idioma. Al peu: «Sobre l'app», «Avisa d'un error» i «Instal·la l'app». Este últim només apareix si el navegador oferix el diàleg d'instal·lació (Chrome, Edge… quan l'app encara no hi està instal·lada) o en iPhone i iPad, on porta a les instruccions. En Firefox i Safari de Mac queda amagat.
 
@@ -22,6 +23,7 @@ L'app **no sap on és l'autobús**: tot es calcula a partir de l'horari oficial,
 
 ```
 index.html             l'app
+horaris/               tots els horaris: platja i línies 1A, 1B i 7
 cartells.html          cartells A4 per a imprimir, un per parada
 404.html               pàgina d'adreça no trobada
 css/  js/              estil i codi (mòduls ES, sense framework ni compilació)
@@ -73,7 +75,22 @@ Per a corregir coordenades i minuts, useu l'**editor de parades**:
 
 ### Xarxa de carrers: `data/carrers.json`
 
-Serveix per a calcular en el mòbil la distància a peu pel carrer fins a cada parada. Es genera a partir d'OpenStreetMap amb `npm run carrers` (cal connexió). Torneu a generar-la si canvien les parades de lloc o si es tallen o s'obrin carrers. Si estiguera buida, l'app faria servir la línia recta multiplicada per 1,3 i ho marca com a aproximat. Només es descarrega quan es toca «Troba la parada més propera».
+Serveix per a calcular en el mòbil la distància a peu pel carrer fins a cada parada. Es genera a partir d'OpenStreetMap amb `npm run carrers` (cal connexió). Torneu a generar-la si canvien les parades de lloc o si es tallen o s'obrin carrers. Si estiguera buida, l'app faria servir la línia recta multiplicada per 1,3 i ho marca com a aproximat. Només es descarrega quan es toca «Troba la parada més pròxima».
+
+### Línies 1A, 1B i 7: `data/linies.json`
+
+La pàgina `horaris/` pinta el bus de la platja des de `servei.json` i estes línies des de `linies.json`. Els textos fixos de la pàgina són en `js/horaris-textos.js`.
+
+| Camp | Què és |
+|---|---|
+| `inici` | Dia que comencen les línies. Fins aleshores, la pàgina ho destaca. |
+| `font` | Títol i enllaç del document d'on ixen les hores, i `comprovat`, l'última data en què s'ha mirat si hi ha un horari més nou. |
+| `parades_oliva` | Parades dins d'Oliva, comunes a les tres línies: `cap_a_piles` i `des_de_piles`. |
+| `linies[].codi`, `anunciada`, `pagines` | Codi en el projecte, número en els anuncis de la Generalitat i pàgines del document. |
+| `linies[].horaris[].dies` | `laborables`, `festius`, `laborables_no_estiu`, `festius_no_estiu` o `estiu`. |
+| `linies[].horaris[].sentits[]` | `parades` en ordre i `passades`, amb una hora per parada. `nota` (opcional) marca una hora amb un asterisc i l'explica. |
+
+> Les hores són les del projecte de 2023. Quan es publique l'horari definitiu, compareu-lo i canvieu `font` i el text `h.provisional`.
 
 ### Festius: `data/festius.json`
 
@@ -83,11 +100,12 @@ Cada festiu té `data`, `nom` (en `va`, `es` i `en`), `ambit` (`nacional`, `auto
 
 ### Avisos: `data/avisos.json`
 
-Cada avís té `id`, `inici` i `fi` (`"AAAA-MM-DD"`; `fi` pot ser `null`) i `text` en `va`, `es` i `en`. Es mostra en l'app entre eixes dates, ambdues incloses.
+Cada avís té `id`, `inici` i `fi` (`"AAAA-MM-DD"`; `fi` pot ser `null`) i `text` en `va`, `es` i `en`. Es mostra en l'app entre eixes dates, ambdues incloses. Pot portar un `enllac` amb `url` (una pàgina de l'app, com `horaris/`, o una adreça web) i `text` en els tres idiomes.
 
 ```json
 { "id": "pluja-dimarts", "inici": "2026-11-10", "fi": "2026-11-10",
-  "text": { "va": "…", "es": "…", "en": "…" } }
+  "text": { "va": "…", "es": "…", "en": "…" },
+  "enllac": { "url": "horaris/", "text": { "va": "…", "es": "…", "en": "…" } } }
 ```
 
 ### Quan cal tocar `sw.js`

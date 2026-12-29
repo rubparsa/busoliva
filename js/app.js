@@ -1,6 +1,7 @@
 import { IDIOMES, DIES, estableixIdioma, idioma, idiomaInicial, iniciaSelectorIdioma, marcaIdioma, durada, t } from './i18n.js';
 import * as S from './servei.js';
 import { pintaDiagrama } from './diagrama.js';
+import { llig, desa, iniciaVisualitzacio } from './preferencies.js';
 import './valida-dades.js';
 
 const VISTES = ['proper', 'anar', 'horari', 'mapa', 'linia', 'sobre'];
@@ -14,16 +15,6 @@ const estat = {
   grafCarrers: null, dades: new Map(),
   vista: 'proper', minut: -1, anunci: '', mapa: null,
 };
-
-function llig(clau) {
-  try { return localStorage.getItem('busoliva.' + clau); } catch (e) { return null; }
-}
-function desa(clau, valor) {
-  try {
-    if (valor === null) localStorage.removeItem('busoliva.' + clau);
-    else localStorage.setItem('busoliva.' + clau, valor);
-  } catch (e) { /* sense emmagatzematge: no es recorda */ }
-}
 
 // ---------- Format ----------
 const separador = () => (idioma() === 'en' ? ':' : '.');
@@ -144,11 +135,8 @@ function pintaVorera(p) {
   $('#vorera-num').textContent = q.num;
   $('#vorera-titol').textContent = t('vorera.titol', { num: q.num });
   $('#vorera-sentit').textContent = '→ ' + sentit(q);
-  $('#vorera-cami').textContent = t('proper.seguentsParades', { llista: seguentsParades(q) });
   $('#vorera-nota').textContent = t(ps.indexOf(q) > ps.indexOf(p) ? 'vorera.mesAvant' : 'vorera.abans');
-  const boto = $('#vorera-boto');
-  boto.textContent = t('vorera.boto', { num: q.num });
-  boto.setAttribute('data-num', q.num);
+  $('#vorera').setAttribute('data-num', q.num);
 }
 
 function pintaProper(ara) {
@@ -164,11 +152,13 @@ function pintaProper(ara) {
   $('#proper-cami').textContent = cami ? t('proper.seguentsParades', { llista: cami }) : '';
   pintaVorera(p);
   const nota = $('#proper-estimat');
-  nota.hidden = !(p.estimat || senseHoraPas(p));
+  nota.hidden = false;
   if (senseHoraPas(p)) {
-    nota.textContent = t('proper.eixidaParada1', { nom: nom(parades()[0]), durada: durada(estat.servei.durada_volta_minuts) });
+    nota.textContent = t('proper.eixidaParada1', { durada: durada(estat.servei.durada_volta_minuts) });
   } else if (p.estimat) {
     nota.textContent = t('proper.estimat');
+  } else {
+    nota.textContent = t('proper.noTempsReal');
   }
   const avis = $('#proper-avis');
   const compteEl = $('#proper-compte');
@@ -200,7 +190,7 @@ function pintaProper(ara) {
 
   const avui = S.diaMadrid(ara);
   const parts = [];
-  if (S.diaMadrid(primer.ms) !== avui) parts.push(t('proper.capMes', { quan: quan(primer.ms, p) }));
+  if (S.diaMadrid(primer.ms) !== avui) parts.push(t('proper.capMes'));
   else if (!resta.length || S.diaMadrid(resta[0].ms) !== avui) parts.push(t('proper.ultim'));
   // En una parada intermèdia, el bus eixit fa menys d'una volta encara pot passar-hi.
   // Passada la durada de la volta, enCurs ja no el torna.
@@ -296,7 +286,7 @@ function carregaCarrers() {
   return carrers;
 }
 
-// Si ja hi ha permís, es busca la parada més propera en obrir l'app. Només quan el
+// Si ja hi ha permís, es busca la parada més pròxima en obrir l'app. Només quan el
 // navegador confirma que el permís està concedit: així el diàleg de permís no ix mai
 // sense que l'usuari haja tocat el botó.
 function localitzaSiHiHaPermis() {
@@ -347,25 +337,6 @@ function comparteix() {
   } else {
     avisa('comparteix.enllac');
   }
-}
-const MODES = { contrast: 'alt-contrast', text: 'text-gran' };
-const sistemaFosc = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-// Mode fosc: «1» forçat, «0» forçat clar; sense valor, segueix el sistema.
-const esFosc = () => llig('fosc') === '1' || (llig('fosc') !== '0' && !!sistemaFosc && sistemaFosc.matches);
-function aplicaModes() {
-  Object.keys(MODES).forEach((mode) => {
-    const actiu = llig(mode) === '1';
-    document.documentElement.classList.toggle(MODES[mode], actiu);
-    const boto = $('[data-mode="' + mode + '"]');
-    if (boto) boto.setAttribute('aria-pressed', String(actiu));
-  });
-  const fosc = esFosc();
-  document.documentElement.classList.toggle('fosc', fosc);
-  document.documentElement.classList.toggle('clar', !fosc);
-  $('[data-mode="fosc"]').setAttribute('aria-pressed', String(fosc));
-  // La barra del navegador segueix el mode triat en l'app, no només el del sistema.
-  const barra = llig('contrast') === '1' ? '#000000' : fosc ? '#08121C' : '#14324E';
-  $$('meta[name="theme-color"]').forEach((m) => { m.content = barra; });
 }
 
 // ---------- Instal·lació ----------
@@ -461,7 +432,7 @@ function taula(tipus, p, seguent, hui) {
     const proxima = seguent && seguent.eixida.hora === h;
     const dia = proxima ? quanDia(seguent.ms) : '';
     return '<tr' + (proxima ? ' class="proxima"' : '') + '><td>' + horaText(h) +
-      (proxima ? ' <span class="etiqueta">' + escapa(t('horari.proxima') + (dia ? ', ' + dia : '')) + '</span>' : '') + '</td>' +
+      (proxima ? ' <span class="proxima-text">' + escapa(t('horari.proxima') + (dia ? ', ' + dia : '')) + '</span>' : '') + '</td>' +
       (ambPas ? '<td>' + horaText(S.sumaMinuts(h, S.minutsConeguts(p))) + ' ' + escapa(t('hora.aprox')) + '</td>' : '') + '</tr>';
   }).join('');
   return '<table class="horari' + (hui ? ' hui' : '') + '" data-tipus="' + tipus + '"><caption>' + escapa(titol) +
@@ -487,8 +458,7 @@ function pintaHorari(ara) {
   const avui = S.diaMadrid(ara);
   const tipus = S.tipusDia(avui, estat.festius);
   const festiu = estat.festius.get(avui);
-  $('#horari-hui').textContent = (festiu ? t('horari.festiu', { nom: festiu.nom[idioma()] }) + ' ' : '') +
-    t('horari.aplica', { taula: t(tipus === 'laborables' ? 'horari.laborables' : 'horari.festius') });
+  $('#horari-hui').textContent = festiu ? t('horari.festiu', { nom: festiu.nom[idioma()] }) : '';
   const seguent = S.finalitzat(sv, ara) ? null : S.passades(sv, estat.festius, parades()[0], ara, 1)[0];
   const tipusSeguent = seguent ? S.tipusDia(seguent.eixida.data, estat.festius) : null;
   $('#horari-taules').innerHTML = ['laborables', 'caps_de_setmana_i_festius']
@@ -523,7 +493,8 @@ function pintaComuns(ara) {
   actualitzaBotoInstalla();
   $('#avisos').innerHTML = estat.avisos
     .filter((a) => a.inici <= avui && (!a.fi || a.fi >= avui))
-    .map((a) => '<p class="avis-oficial">' + escapa(a.text[idioma()] || a.text.va || '') + '</p>').join('');
+    .map((a) => '<p class="avis-oficial">' + escapa(a.text[idioma()]) +
+      (a.enllac ? ' <a href="' + escapa(a.enllac.url) + '">' + escapa(a.enllac.text[idioma()]) + '</a>' : '') + '</p>').join('');
   const missatges = [];
   if (estat.desades !== null) {
     const clau = navigator.onLine ? 'pwa.desadesEnLinia' : 'pwa.desades';
@@ -673,46 +644,14 @@ function registraServiceWorker() {
 
 // ---------- Inici ----------
 function inicia() {
-  aplicaModes();
+  iniciaVisualitzacio();
   estableixIdioma(idiomaInicial());
   aplicaTextos();
   document.addEventListener('click', (e) => {
     const boto = e.target.closest ? e.target.closest('button.parada') : null;
     if (boto) tria(+boto.getAttribute('data-num'), true);
-    const modeBoto = e.target.closest ? e.target.closest('[data-mode]') : null;
-    if (modeBoto) {
-      const mode = modeBoto.getAttribute('data-mode');
-      if (mode === 'fosc') desa('fosc', esFosc() ? '0' : '1');
-      else desa(mode, llig(mode) === '1' ? null : '1');
-      aplicaModes();
-    }
   });
-  if (sistemaFosc && sistemaFosc.addEventListener) sistemaFosc.addEventListener('change', aplicaModes);
   iniciaSelectorIdioma(canviaIdioma);
-  // Menú «Aa» (només en pantalles estretes): contrast, text gran i mode fosc.
-  const ajustosBoto = $('#ajustos-boto');
-  const ajustos = $('#ajustos');
-  const tancaAjustos = (enfoca) => {
-    ajustos.classList.remove('obert');
-    ajustosBoto.setAttribute('aria-expanded', 'false');
-    if (enfoca) ajustosBoto.focus();
-  };
-  ajustosBoto.addEventListener('click', () => {
-    const obri = !ajustos.classList.contains('obert');
-    ajustos.classList.toggle('obert', obri);
-    ajustosBoto.setAttribute('aria-expanded', String(obri));
-    if (obri) ajustos.querySelector('button').focus();
-  });
-  // Es tanca en fer clic fora (també en el selector d'idioma, perquè no queden oberts
-  // els dos menús) i quan el focus ix del menú.
-  const dinsAjustos = (el) => !!el && (ajustos.contains(el) || ajustosBoto.contains(el));
-  document.addEventListener('click', (e) => {
-    if (ajustos.classList.contains('obert') && !dinsAjustos(e.target)) tancaAjustos(false);
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ajustos.classList.contains('obert')) tancaAjustos(true); });
-  [ajustos, ajustosBoto].forEach((el) => el.addEventListener('focusout', (e) => {
-    if (ajustos.classList.contains('obert') && e.relatedTarget && !dinsAjustos(e.relatedTarget)) tancaAjustos(false);
-  }));
   $('#boto-ubicacio').addEventListener('click', localitza);
   $('#boto-favorita').addEventListener('click', commutaFavorita);
   $('#boto-comparteix').addEventListener('click', comparteix);
@@ -722,7 +661,7 @@ function inicia() {
   $('#horari-parada').addEventListener('change', () => pintaHorari(Date.now()));
   // El títol de la capçalera torna sempre a «Pròxim bus».
   $('.marca').addEventListener('click', () => { if (location.hash === '#proper') mostraVista('proper', true); });
-  $('#vorera-boto').addEventListener('click', (e) => tria(+e.currentTarget.getAttribute('data-num'), true));
+  $('#vorera').addEventListener('click', (e) => tria(+e.currentTarget.getAttribute('data-num'), true));
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); peticioInstal = e; actualitzaBotoInstalla(); });
   window.addEventListener('appinstalled', () => { peticioInstal = null; actualitzaBotoInstalla(); });
   $('#boto-installa').addEventListener('click', installa);
@@ -781,7 +720,11 @@ function refresca(forca) {
   }).catch(() => {
     if (!estat.servei) $('#error-dades').hidden = false;
     else pinta();
-  }).then(() => { carregant = false; });
+  }).then(() => {
+    carregant = false;
+    // Fins ací la navegació no es veia: així els avisos no l'espenten avall.
+    $('#cos').classList.remove('carregant');
+  });
 }
 
 inicia();

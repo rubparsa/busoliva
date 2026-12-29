@@ -8,11 +8,14 @@ import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { iniciaServidor } from './servidor.mjs';
 import { TEXTOS } from '../js/i18n.js';
+import { TEXTOS_HORARIS } from '../js/horaris-textos.js';
 import '../js/valida-dades.js';
 
 const llig = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), 'utf8'));
 const servei = llig('../data/servei.json');
 const festius = llig('../data/festius.json');
+const linies = llig('../data/linies.json');
+const avisos = llig('../data/avisos.json');
 const parada = (num) => servei.parades.find((p) => p.num === num);
 const TESSELES = /^https:\/\/tile\.openstreetmap\.org\//;
 const VISTES = ['proper', 'anar', 'horari', 'mapa', 'linia', 'sobre'];
@@ -97,10 +100,28 @@ const esperaServiceWorker = (page) => page.evaluate(async () => {
 });
 
 test('Les dades publicades tenen els camps que utilitza l’app', () => {
-  for (const fitxer of ['servei.json', 'festius.json', 'avisos.json', 'recorregut.geojson', 'carrers.json']) {
+  for (const fitxer of ['servei.json', 'festius.json', 'avisos.json', 'linies.json', 'recorregut.geojson', 'carrers.json']) {
     const ruta = 'data/' + fitxer;
     assert.ok(globalThis.validaDadesBusOliva(ruta, llig('../' + ruta)), ruta);
   }
+});
+
+test('El validador rebutja línies i enllaços d’avisos mal escrits', () => {
+  const valida = (fitxer, original, canvia) => {
+    const copia = structuredClone(original);
+    canvia(copia);
+    return globalThis.validaDadesBusOliva(fitxer, copia);
+  };
+  const sentit = (x) => x.linies[1].horaris[1].sentits[0];
+  assert.equal(valida('data/linies.json', linies, () => {}), true);
+  assert.equal(valida('data/linies.json', linies, (x) => sentit(x).passades[0].pop()), false, 'falta una hora');
+  assert.equal(valida('data/linies.json', linies, (x) => { sentit(x).passades[0][5] = '01:16'; }), false, 'hores desordenades');
+  assert.equal(valida('data/linies.json', linies, (x) => { sentit(x).nota.hora = '11:17'; }), false, 'nota sense hora');
+  assert.equal(valida('data/linies.json', linies, (x) => { delete x.linies[2].per.en; }), false, 'falta una traducció');
+  const avis = { avisos: [{ inici: '2026-12-29', text: { va: 'a', es: 'a', en: 'a' }, enllac: { url: 'horaris/', text: { va: 'b', es: 'b', en: 'b' } } }] };
+  const ambUrl = (url) => valida('data/avisos.json', avis, (x) => { x.avisos[0].enllac.url = url; });
+  for (const url of ['horaris/', '#horari', 'horaris/#1a', 'https://www.oliva.es/']) assert.equal(ambUrl(url), true, url);
+  for (const url of ['javascript:alert(1)', '//exemple.com', '', null]) assert.equal(ambUrl(url), false, String(url));
 });
 
 test('1. Dilluns 2026-11-02 a les 07:20, parada 1 → pròxim bus a les 7.30, falten 10 min', async () => {
@@ -122,7 +143,7 @@ test('2. Divendres 2026-11-06 a les 18:40, parada 1 → pròxim bus dissabte a l
   assert.equal(new Date(`${r.data}T12:00:00Z`).getUTCDay(), 6, 'ha de ser dissabte');
   assert.equal(r.hora, '09:00');
   assert.equal(r.textHora, 'demà a les 9.00');
-  assert.equal(r.avis, 'Hui ja no hi ha més busos: demà a les 9.00.');
+  assert.equal(r.avis, 'Hui ja no hi ha més busos.');
   await context.close();
 });
 
@@ -130,12 +151,12 @@ test('2b. Després de l\'última eixida, una parada intermèdia avisa que el bus
   const { context, page } = await obri({ hora: madrid('2026-11-06', '18:40') });
   await triaParada(page, 15);
   assert.equal((await proper(page)).avis,
-    'Hui ja no hi ha més busos: demà a les 9.00. El bus que ha eixit de la parada 1 a les 18.30 encara pot passar per esta parada.');
+    'Hui ja no hi ha més busos. El bus que ha eixit de la parada 1 a les 18.30 encara pot passar per esta parada.');
   await context.close();
   // Passada la durada de la volta (60 min), ja no s'avisa.
   const tard = await obri({ hora: madrid('2026-11-06', '19:31') });
   await triaParada(tard.page, 15);
-  assert.equal((await proper(tard.page)).avis, 'Hui ja no hi ha més busos: demà a les 9.00.');
+  assert.equal((await proper(tard.page)).avis, 'Hui ja no hi ha més busos.');
   await tard.context.close();
 });
 
@@ -257,7 +278,7 @@ test('6b. Geolocalització lluny d\'Oliva (València) → no canvia la parada tr
     apeu: document.querySelector('#ubic-apeu').hidden,
   }));
   assert.equal(r.triada, '5');
-  assert.match(r.estat, /^La parada més propera és a \d+,\d km\. Tria la parada a mà\.$/);
+  assert.match(r.estat, /^La parada més pròxima és a \d+,\d km\. Tria la parada a mà\.$/);
   assert.ok(r.properes && r.apeu, 'ni parades més properes ni minuts a peu');
   await context.close();
 });
@@ -614,9 +635,166 @@ test('9c. En alt contrast, el focus de la parada seleccionada en «Línia» té 
   await context.close();
 });
 
-test('10. axe sense violacions serious/critical, sense desplaçament horitzontal a 360 i 1280 px i sense errors de consola', async () => {
-  const p8 = parada(8);
-  for (const amplada of [360, 1280]) {
+// Obri la pàgina d'horaris i espera que estiga pintada.
+async function obriHoraris(page, servidor = srv, fragment = '') {
+  await page.goto(servidor.url + 'horaris/' + fragment);
+  await page.waitForSelector('#fonts');
+}
+const desplegaHoraris = (page) => page.evaluate(() => document.querySelectorAll('.linia-h').forEach((d) => { d.open = true; }));
+const apartatsOberts = (page) => page.evaluate(() => [...document.querySelectorAll('.linia-h[open]')].map((d) => d.id));
+const taulesHoraris = (page) => page.evaluate(() => [...document.querySelectorAll('.taula-h table')].map((taula) => ({
+  parades: [...taula.querySelectorAll('th')].map((x) => x.textContent),
+  passades: [...taula.querySelectorAll('tbody tr')].map((tr) => [...tr.cells].map((x) => x.textContent)),
+})));
+
+test('9i. Tota la fila de «Línia» i tota la targeta de l’altra vorera es poden tocar', async () => {
+  const { context, page, errors } = await obri({ hora: madrid('2026-11-02', '10:00') });
+  await vesA(page, 'linia');
+  const fila = page.locator('.linia-fila').nth(5);
+  const { width, height } = await fila.boundingBox();
+  await fila.click({ position: { x: width - 4, y: height - 4 } });
+  await page.waitForFunction(() => document.querySelector('#proper-parada').dataset.num === '6');
+  const vorera = page.locator('#vorera');
+  await vorera.scrollIntoViewIfNeeded();
+  await vorera.click({ position: { x: 6, y: 20 } });
+  await page.waitForFunction(() => document.querySelector('#proper-parada').dataset.num === '13');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('9j. En carregar, l’avís no espenta la navegació ni es mou la pantalla', async () => {
+  const { context, page } = await obri({
+    hora: madrid(avisos.avisos[0].inici, '09:00'),
+    abans: async (c) => {
+      await c.addInitScript(() => {
+        window.salts = 0;
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) window.salts += e.value; })).observe({ type: 'layout-shift', buffered: true });
+      });
+      // Les dades arriben tard, com en una connexió lenta.
+      await c.route('**/data/*.json', async (ruta) => { await new Promise((ok) => setTimeout(ok, 500)); await ruta.continue(); });
+    },
+  });
+  await page.waitForTimeout(500);
+  assert.notEqual(await page.textContent('#avisos'), '');
+  const salts = await page.evaluate(() => window.salts);
+  assert.ok(salts < 0.05, `salts acumulats: ${salts}`);
+  await context.close();
+});
+
+test('9k. El text fix de la capçalera i del bàner coincidix amb i18n.js', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const fixos = [...html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]+)</g)];
+  assert.ok(fixos.length > 0);
+  for (const [, clau, text] of fixos) assert.equal(text, TEXTOS.va[clau], clau);
+});
+
+test('9e. L’avís de les línies noves enllaça amb els horaris i caduca', async () => {
+  const [avis] = avisos.avisos;
+  const { context, page, errors } = await obri({ hora: madrid(avis.inici, '09:00') });
+  assert.equal(await page.textContent('#avisos'), `${avis.text.va} ${avis.enllac.text.va}`);
+  await page.click('#avisos a');
+  await page.waitForSelector('#fonts');
+  assert.equal(new URL(page.url()).pathname, new URL('horaris/', srv.url).pathname);
+  await page.click('.peu a');
+  await page.waitForSelector('#proper-parada[data-num]', { state: 'attached' });
+  assert.deepEqual(errors, []);
+  await context.close();
+  const despres = await obri({ hora: madrid('2027-04-01', '09:00') });
+  assert.equal(await despres.page.textContent('#avisos'), '');
+  await despres.context.close();
+});
+
+test('9f. La pàgina d’horaris mostra totes les hores en els tres idiomes', async () => {
+  const claus = Object.keys(TEXTOS_HORARIS.va);
+  for (const idioma of ['es', 'en']) assert.deepEqual(Object.keys(TEXTOS_HORARIS[idioma]).sort(), [...claus].sort());
+  const { context, page, errors } = await obri({ hora: madrid('2026-12-29', '09:00') });
+  await obriHoraris(page, srv, '#7');
+  assert.ok(await page.evaluate(() => Math.abs(document.getElementById('7').getBoundingClientRect().top) < 5), 'va a l’apartat enllaçat');
+  assert.deepEqual(await apartatsOberts(page), ['7']);
+  await desplegaHoraris(page);
+  const sentits = linies.linies.flatMap((l) => l.horaris.flatMap((h) => h.sentits));
+  for (const [boto, lang, separador, titol] of [[null, 'ca-ES-valencia', '.', "Horaris dels autobusos d'Oliva"], ['es', 'es', '.', 'Horarios de los autobuses de Oliva'], ['en', 'en', ':', 'Oliva bus timetables']]) {
+    if (boto) {
+      await page.click('#idioma-boto');
+      await page.click(`#idioma-menu button[data-idioma="${boto}"]`);
+    }
+    const mostra = (h) => Number(h.slice(0, 2)) + separador + h.slice(3);
+    assert.deepEqual(await taulesHoraris(page), sentits.map((s) => ({
+      parades: s.parades,
+      passades: s.passades.map((p) => p.map((h) => mostra(h) + (h === s.nota?.hora ? '*' : ''))),
+    })));
+    const r = await page.evaluate((claus) => {
+      const text = [document.title, document.body.innerText, ...[...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label'))].join('\n');
+      return {
+        lang: document.documentElement.lang,
+        titol: document.title,
+        platja: [...document.querySelectorAll('.hores li')].map((x) => x.textContent),
+        claus: claus.filter((c) => text.includes(c)),
+        plantilles: text.match(/\{\w+\}|undefined|null/g) || [],
+      };
+    }, [...claus, ...Object.keys(TEXTOS.va)]);
+    assert.deepEqual(r, {
+      lang, titol, claus: [], plantilles: [],
+      platja: [...servei.eixides.laborables, ...servei.eixides.caps_de_setmana_i_festius].map(mostra),
+    });
+  }
+  // L'idioma triat ací també val per a l'app, i «comencen» desapareix quan ja han començat.
+  assert.equal(await page.evaluate(() => localStorage.getItem('busoliva.idioma')), 'en');
+  assert.equal(await page.locator('.avis-oficial strong').count(), 1);
+  await page.clock.setFixedTime(madrid(linies.inici, '00:01'));
+  await obriHoraris(page);
+  assert.equal(await page.locator('.avis-oficial strong').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('9h. Els horaris ixen plegats i s’obrin amb clic, teclat o enllaç', async () => {
+  const { context, page, errors } = await obri({ hora: madrid('2026-12-29', '09:00') });
+  await obriHoraris(page);
+  assert.deepEqual(await apartatsOberts(page), []);
+  assert.deepEqual(await page.locator('.linia-h').evaluateAll((els) => els.map((d) => d.id)), ['platja', '1a', '1b', '7', 'parades']);
+  await page.click('[id="1a"] summary');
+  await page.focus('[id="1b"] summary');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.isVisible('[id="1a"] table'));
+  assert.deepEqual(await apartatsOberts(page), ['1a', '1b']);
+  await page.click('#idioma-boto');
+  await page.click('#idioma-menu button[data-idioma="es"]');
+  assert.deepEqual(await apartatsOberts(page), ['1a', '1b'], 'el canvi d’idioma no els plega');
+  await page.click('[id="1a"] summary');
+  assert.ok(!await page.isVisible('[id="1a"] table'));
+  await page.evaluate(() => { location.hash = '#platja'; });
+  await page.waitForSelector('#platja[open]');
+  assert.ok(await page.isVisible('#platja a[href*="comunica.gva.es"]'));
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('9g. La pàgina d’horaris funciona sense connexió i avisa si falten les dades', async () => {
+  const propi = await iniciaServidor();
+  const { context, page } = await obri({ hora: madrid('2026-12-29', '09:00'), servidor: propi });
+  await esperaServiceWorker(page);
+  await propi.tanca();
+  await context.setOffline(true);
+  for (const ruta of ['horaris/', 'horaris', 'horaris/index.html']) {
+    await page.goto(propi.url + ruta);
+    await page.waitForSelector('#fonts');
+    assert.match(await page.textContent('#estat-xarxa'), /^Sense connexió: es mostren les dades desades el 29-12-2026\.$/, ruta);
+  }
+  await context.close();
+  const sense = await navegador.newContext({ locale: 'ca-ES', serviceWorkers: 'block' });
+  await sense.route('**/data/linies.json', (r) => r.fulfill({ status: 500 }));
+  const pagina = await sense.newPage();
+  await pagina.goto(srv.url + 'horaris/');
+  await pagina.waitForSelector('#error-dades:not([hidden])');
+  assert.equal(await pagina.textContent('#error-dades'), TEXTOS.va['error.dades']);
+  await sense.close();
+});
+
+// Una prova per amplada, perquè es puguen passar per separat.
+for (const amplada of [360, 1280]) {
+  test(`10. axe sense violacions serious/critical, sense desplaçament horitzontal i sense errors de consola a ${amplada} px`, async () => {
+    const p8 = parada(8);
     const { context, page, errors } = await obri({ hora: madrid('2026-11-02', '09:00'), amplada, geolocation: { latitude: p8.lat + 0.002, longitude: p8.lon } });
     const problemes = [];
     // `zona` limita la revisió (p. ex. a la capçalera amb un menú obert, que tapa un moment el contingut de davall).
@@ -666,6 +844,17 @@ test('10. axe sense violacions serious/critical, sense desplaçament horitzontal
       await vesA(page, vista);
       await revisa(`${vista} (mode fosc)`);
     }
+    // Pàgina d'horaris: fosc, clar, i alt contrast amb text gran
+    await obriHoraris(page);
+    await revisa('horaris plegats (mode fosc)');
+    await desplegaHoraris(page);
+    await revisa('horaris (mode fosc)');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await revisa('horaris');
+    for (const mode of ['contrast', 'text']) await page.evaluate((m) => document.querySelector(`[data-mode="${m}"]`).click(), mode);
+    await revisa('horaris (alt contrast i text gran)');
+    for (const mode of ['contrast', 'text']) await page.evaluate((m) => document.querySelector(`[data-mode="${m}"]`).click(), mode);
+    await page.emulateMedia({ colorScheme: 'dark' });
     // Cartells per a imprimir (P2)
     for (const ruta of ['cartells.html?parada=8', 'cartells.html']) {
       await page.goto(srv.url + ruta);
@@ -679,8 +868,8 @@ test('10. axe sense violacions serious/critical, sense desplaçament horitzontal
     assert.deepEqual(problemes, []);
     assert.deepEqual(errors, [], 'errors de consola');
     await context.close();
-  }
-});
+  });
+}
 
 test('11. El manifest és vàlid i el service worker controla la pàgina', async () => {
   const { context, page } = await obri({ hora: madrid('2026-11-02', '09:00') });

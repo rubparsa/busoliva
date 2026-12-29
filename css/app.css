@@ -146,16 +146,20 @@ html.fosc .icona-sol { display: block; }
 /* Bàner fix del servei temporal */
 .banner { background: var(--coral-clar); border-bottom: 4px solid var(--coral); padding: .125rem 0; font-size: .9375rem; line-height: 1.4; }
 .banner p { margin: .375rem 0; }
+@media (max-width: 36rem) { #banner-gratuit:not([hidden]) { display: block; } }
 
 /* Avisos */
 .avis {
-  background: var(--coral-clar); border-left: 6px solid var(--coral-fosc);
-  border-radius: 8px; padding: .5rem .75rem; margin: .75rem 0;
+  background: var(--coral-clar); border-radius: 8px; padding: .5rem .75rem; margin: .75rem 0;
 }
-.avis-oficial { background: var(--blanc); border-left: 6px solid var(--mar); border-radius: 8px; padding: .375rem .75rem; margin: .625rem 0; font-size: .9375rem; line-height: 1.4; }
+.avis-oficial { background: var(--blanc); border: 1px solid var(--vora); border-radius: 8px; padding: .375rem .75rem; margin: .625rem 0; font-size: .9375rem; line-height: 1.4; }
 .nova-versio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .nota { font-size: .9375rem; }
 .destacat { font-weight: 700; }
+
+/* Mentre es carreguen les dades: es reserva el lloc i res es mou en arribar els avisos. */
+.carregant .navegacio, .carregant main { visibility: hidden; }
+.carregant main { min-height: 100vh; }
 
 /* Navegació */
 .navegacio ul {
@@ -201,22 +205,23 @@ input[type="search"], select {
 }
 .proper-parada { margin: 0; font-weight: 700; }
 .proper-falten { margin: .75rem 0 0; font-size: .9375rem; letter-spacing: .06em; text-transform: uppercase; }
-.proper-compte { margin: 0; font: clamp(3rem, 16vw, 5.5rem)/1.05 var(--xifres); }
+.proper-compte { margin: 0; font: clamp(2.5rem, 13.5vw, 5.5rem)/1.05 var(--xifres); white-space: nowrap; }
 .proper-hora { margin: .25rem 0 .5rem; font: clamp(1.5rem, 7vw, 2.25rem)/1.15 var(--xifres); color: var(--mar); }
 .proper-seguents ul { list-style: none; display: inline-flex; flex-wrap: wrap; gap: .25rem .75rem; margin: 0; padding: 0; }
 .proper-seguents li { font-weight: 700; }
 
 /* Sentit, altra vorera i peu */
-.sentit-etiqueta {
-  display: inline-block; margin: .375rem 0 0; padding: .125rem .625rem;
-  border: 2px solid var(--mar); border-radius: 999px; color: var(--mar); font-weight: 700; font-size: .9375rem;
-}
+.proper-sentit { margin: .25rem 0 0; }
+.proper-sentit, .vorera-sentit { color: var(--mar); font-weight: 700; }
 .vorera {
-  display: flex; align-items: flex-start; gap: .75rem; margin: 0 0 1rem; padding: .75rem 1rem;
-  background: var(--blanc); border: 2px dashed var(--vora); border-radius: 16px;
+  display: flex; align-items: center; gap: .75rem; width: 100%; margin: 0 0 1rem; padding: .75rem 1rem;
+  background: var(--blanc); border: 1px solid var(--vora); border-radius: 16px;
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer;
 }
-.vorera p { margin: .25rem 0; }
-.vorera .sentit-etiqueta { margin: 0; }
+.vorera[hidden] { display: none; }
+.vorera-text { flex: 1; min-width: 0; }
+.vorera-text > * { display: block; }
+.fletxa { flex: none; width: .625rem; height: .625rem; border: solid var(--mar); border-width: 3px 3px 0 0; transform: rotate(45deg); }
 .vorera-num {
   flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.25rem; height: 2.25rem; border-radius: 1.125rem; background: var(--mar); color: var(--blanc); font: .875rem/1 var(--xifres);
@@ -229,8 +234,11 @@ input[type="search"], select {
 .enllac { padding: 0; border: 0; background: none; color: var(--mar); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
 /* Favorites, compartir i visualització */
-.accions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
-.accions .boto { flex: 1 1 auto; }
+.accions { display: flex; gap: .5rem; margin-top: .75rem; }
+.accions .boto { flex: 1 1 0; padding-inline: .5rem; }
+/* L'estat de la ubicació ocupa el lloc de la nota de privacitat. */
+#ubic-estat { font-size: .9375rem; }
+.nota:has(+ #ubic-estat:not(:empty)) { display: none; }
 #boto-favorita svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 #boto-favorita[aria-pressed="true"], .modes .boto[aria-pressed="true"] { background: var(--mar); color: var(--blanc); }
 #boto-favorita[aria-pressed="true"] svg { fill: currentColor; }
@@ -266,10 +274,9 @@ html.alt-contrast {
   --cap-fons: #000; --cap-text: #fff; --linia: #000; --destacat: #fff; --mapa-fons: #dfe8ee;
   color-scheme: light;
 }
-html.alt-contrast .targeta, html.alt-contrast .avis, html.alt-contrast .avis-oficial { border: 3px solid #000; }
+html.alt-contrast .targeta, html.alt-contrast .vorera, html.alt-contrast .avis, html.alt-contrast .avis-oficial { border: 3px solid #000; }
 html.alt-contrast a { text-decoration-thickness: 2px; }
 html.alt-contrast .horari tr.proxima td { background: #000; color: #fff; }
-html.alt-contrast .horari tr.proxima .etiqueta { background: #fff; color: #000; }
 html.alt-contrast :focus { outline: 4px solid #FFD400; box-shadow: 0 0 0 7px #000; }
 
 /* Llistes de parades */
@@ -312,6 +319,8 @@ table.horari { width: 100%; border-collapse: collapse; background: var(--blanc);
   background: var(--coral-fosc); color: var(--blanc); font-size: .8125rem; font-weight: 400;
 }
 
+.proxima-text { margin-left: .5rem; font-weight: 400; }
+
 /* Mapa */
 .mapa { height: 65vh; min-height: 20rem; border: 1px solid var(--vora); border-radius: 12px; background: var(--mapa-fons); }
 .mapa .leaflet-control-attribution a { color: var(--mar); }
@@ -326,7 +335,8 @@ table.horari { width: 100%; border-collapse: collapse; background: var(--blanc);
 
 /* Diagrama de la línia */
 .diagrama { list-style: none; margin: 1rem 0; padding: 0; }
-.linia-fila { display: flex; align-items: stretch; min-height: 3.5rem; }
+/* Tota la fila es pot tocar: el ::after del botó la cobrix. */
+.linia-fila { position: relative; display: flex; align-items: stretch; min-height: 3.5rem; }
 .linia-tras { position: relative; flex: 0 0 3rem; }
 .linia-tras svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
 .linia-tras line { stroke: var(--teal); stroke-width: 6; }
@@ -334,8 +344,11 @@ table.horari { width: 100%; border-collapse: collapse; background: var(--blanc);
 .linia-tras text { fill: var(--ink); font: 14px var(--xifres); }
 .linia-fila.sel circle { fill: var(--coral-fosc); stroke: var(--coral-fosc); }
 .linia-fila.sel text { fill: var(--blanc); }
-.linia-text { align-self: center; min-width: 0; padding: .25rem 0 .25rem .5rem; word-break: break-word; overflow-wrap: anywhere; }
-.linia-text .parada { display: inline; width: auto; min-height: 44px; padding: .5rem .25rem; border: 0; background: none; text-decoration: underline; color: var(--mar); }
+.linia-fila:has(.parada):hover { background: var(--blanc); }
+.linia-fila + .linia-fila .linia-text { border-top: 1px solid var(--linia); }
+.linia-text { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: .25rem 0 .25rem .75rem; word-break: break-word; overflow-wrap: anywhere; }
+.linia-text .parada { display: block; min-height: 0; padding: .25rem 0; border: 0; background: none; color: var(--mar); }
+.linia-text .parada::after { content: ''; position: absolute; inset: 0; }
 .linia-text .parada[aria-current="true"] { box-shadow: none; font-weight: 700; }
 html.alt-contrast .linia-text .parada:focus { box-shadow: 0 0 0 7px #000; }
 .linia-min, .linia-nota { display: block; font-size: .875rem; }

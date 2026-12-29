@@ -4,16 +4,19 @@
 // - Tessel·les del mapa i altres orígens: no es toquen (van directes a la xarxa).
 importScripts('js/valida-dades.js');
 
-const VERSIO = '18';
+const VERSIO = '20';
 const CAU_APP = 'busoliva-app-' + VERSIO;
 const CAU_DADES = 'busoliva-dades';
 const APP = [
-  './', 'css/app.css', 'manifest.webmanifest',
+  './', 'horaris/', 'css/app.css', 'css/horaris.css', 'manifest.webmanifest',
   'js/app.js', 'js/i18n.js', 'js/valida-dades.js', 'js/servei.js', 'js/diagrama.js', 'js/mapa.js',
+  'js/preferencies.js', 'js/horaris.js', 'js/horaris-textos.js',
   'fonts/lexend-latin-400-normal.woff2', 'fonts/archivo-black-latin-400-normal.woff2',
   'icons/icona.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
 ];
-const DADES_INICIALS = ['data/servei.json', 'data/festius.json', 'data/avisos.json'];
+// Pàgines que s'obrin des de la memòria cau.
+const PAGINES = { '': './', 'index.html': './', 'horaris/': 'horaris/', 'horaris/index.html': 'horaris/' };
+const DADES_INICIALS = ['data/servei.json', 'data/festius.json', 'data/avisos.json', 'data/linies.json'];
 const DADES = new Set([...DADES_INICIALS, 'data/recorregut.geojson', 'data/carrers.json']);
 const BASE = new URL('./', self.location).href;
 
@@ -95,9 +98,10 @@ self.addEventListener('fetch', (event) => {
   if (DADES.has(ruta)) {
     event.respondWith(xarxaPrimer(ruta));
   } else if (request.mode === 'navigate') {
-    if (ruta === '' || ruta === 'index.html') {
-      event.respondWith(caches.match('./').then((res) => res || fetch(request)));
-    }
+    const pagina = PAGINES[ruta];
+    if (pagina) event.respondWith(caches.match(pagina).then((res) => res || fetch(request)));
+    // Sense la barra final, les rutes relatives de la pàgina no funcionarien.
+    else if (ruta === 'horaris') event.respondWith(Response.redirect(BASE + 'horaris/'));
   } else {
     event.respondWith(memoriaPrimer(request, ruta));
   }

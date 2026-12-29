@@ -15,7 +15,8 @@ PWA no oficial per a consultar el servei especial d’autobús entre el poble i 
 - **`data/servei.json`** conté les 20 parades i les eixides oficials des de la parada 1. Els noms de les parades estan en valencià i castellà. En la interfície anglesa es mostren en valencià.
 - **Hores de pas.** `minuts_des_de_eixida` és `0` en la parada 1 i `null` en la resta. En les parades intermèdies, l’app mostra l’hora d’eixida des de la parada 1 i ho indica. `durada_volta_minuts` val `60` perquè l’avís municipal diu que la volta dura aproximadament una hora.
 - **`data/festius.json`** recull festius nacionals i autonòmics de 2026 i 2027. Els locals d’Oliva de 2026 són el 17 de juliol i el 8 de setembre. El 7 de desembre de 2026 es tracta com a dia laborable.
-- **`data/avisos.json`** està buit a petició de l’usuari. L’enllaç «Avisa d’un error» usa el `mailto:` configurat en `servei.json`.
+- **`data/avisos.json`** porta un sol avís, el de les línies noves, amb enllaç a `horaris/`; caduca el 31-03-2027. L’enllaç «Avisa d’un error» usa el `mailto:` configurat en `servei.json`.
+- **`data/linies.json`** conté les línies 1A, 1B i 7 (Vilallonga), que comencen el 7-01-2027. Les hores són les del projecte GVA CV-114 La Safor Sud (2023), l’única font oficial trobada; no hi ha horari definitiu publicat. L’«1:16» del PDF es mostra com a 11.16 amb una nota, amb el vistiplau de l’usuari.
 - **`data/recorregut.geojson`** conté el traçat calculat amb OSRM. Els punts de pas de `PUNTS_DE_PAS` (en `eines/genera-recorregut.mjs`) forcen el carrer correcte quan OSRM en tria un altre: de la 8 a la 9, el bus baixa pel carrer de l’Aigua Blanca i gira pel de la Comarca de la Marina. L’app llig el fitxer local i mostra el mapa amb Leaflet i OpenStreetMap.
 - **`data/carrers.json`** conté la xarxa de carrers d’OpenStreetMap, generada amb `npm run carrers`. L’app hi calcula la distància a peu. Si el fitxer estiguera buit, usaria la línia recta multiplicada per 1,3 i la marcaria com a aproximada.
 - Les coordenades de les 20 parades estan verificades per l’usuari. La 11 no coincideix amb el GTFS d’estiu: és correcta així.
@@ -42,6 +43,8 @@ PWA no oficial per a consultar el servei especial d’autobús entre el poble i 
 | `js/servei.js` | Lògica d’horaris en `Europe/Madrid`, passades, trajectes i distàncies. |
 | `js/app.js` i `js/i18n.js` | Interfície i textos en valencià, castellà i anglès. |
 | `js/mapa.js` i `js/diagrama.js` | Mapa Leaflet carregat en diferit i diagrama SVG disponible sense connexió. |
+| `horaris/`, `js/horaris.js`, `js/horaris-textos.js` i `css/horaris.css` | Pàgina amb tots els horaris. Té textos i estils propis perquè funcione encara que la memòria cau servisca un `i18n.js` o un `app.css` antics. |
+| `js/preferencies.js` | Preferències desades i controls de visualització, compartits per l’app i `horaris/`. |
 | `cartells.html`, `js/cartells.js` i `qr/` | Cartells A4 amb codis QR per parada. |
 | `sw.js` i `manifest.webmanifest` | Memòria cau i instal·lació de la PWA. |
 | `eines/` | Editor de parades i scripts de manteniment. |
@@ -67,8 +70,17 @@ PWA no oficial per a consultar el servei especial d’autobús entre el poble i 
 - Corregit: el traçat de la 8 a la 9 va pel carrer de l’Aigua Blanca i la Comarca de la Marina, segons l’usuari.
 - Tot està fusionat en `main` i pujat a GitHub el 18-11-2026; no queden altres branques. El desplegament en Pages falla des d’aleshores: GitHub considera «en curs» el desplegament cancel·lat `a83abad` i rebutja els nous (el web encara serveix `VERSIO` 16). Queda: tornar a publicar quan GitHub l’allibere, confirmar la redacció de `proper.enCami` i de `sobre.estimades`, i fer les proves en mòbil real.
 
+- Fet el 29-12-2026 en la branca `horaris-linies-noves`, ja integrat en `main`: avís de les línies noves en la portada i pàgina `horaris/` (platja, 1A, 1B i 7) en tres idiomes. Els horaris ixen plegats, amb un símbol a l’esquerra per a obrir-los, i fan d’índex.
+- Fet el 29-12-2026 en la mateixa branca, ja integrat en `main`: interfície polida segons la guia del skill `polir-ui` (desat en `~/.claude/skills`). Sense vores de color a l’esquerra, menys text, botó d’ubicació dalt de tot, i tota la fila de «Línia» i tota la targeta «A l’altra vorera» es poden tocar. `VERSIO` és `20`. Les 33 proves passen.
+- Salts en carregar: de 0,288 a 0,001. La classe `carregant` de `#cos` amaga la navegació i el contingut fins que arriben les dades; els textos fixos de la capçalera i del bàner estan escrits en `index.html` i han de coincidir amb `i18n.js` (prova 9k).
+- Decisions de l’usuari: l’avís de les línies noves es queda dalt, en totes les vistes; la nota de l’horari diu «l’app no sap on és el bus»; el salt de 0,100 de `horaris/` es deixa com està.
+- Decisió de l’usuari: l’apartat de la platja esmenta la [nota de la GVA del 29-12-2026](https://comunica.gva.es/es/detalle?id=419051935&site=373428693) (contracte de quatre mesos des del 2-11-2026, dos mesos gratuïts i integració en la CV-114 a partir de gener). No vol preguntar a l’Ajuntament.
+- Decisió de l’usuari (29-12-2026): es deixa «Gratuït» (`gratuit` en `servei.json`), encara que els dos mesos de la nota de la GVA podrien acabar cap al 2-01-2027.
+- Publicació de les línies noves i de la interfície polida: aprovada per l’usuari i pujada a `main` el 29-12-2026. Per a saber quina versió servix el web, mira `VERSIO` en <https://busoliva.es/sw.js>.
+
 ## Pendent
 
+- Comprovar si es publica l’horari definitiu de les línies 1A, 1B i 7 i actualitzar `data/linies.json`.
 - Incorporar els festius locals d’Oliva de 2027 quan es confirmen.
 - Les rutes en transport públic des d’Oliva fins a Gandia, l’hospital o València estan aparcades.
 

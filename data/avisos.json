@@ -1,3 +1,18 @@
 {
-  "avisos": []
+  "avisos": [
+    {
+      "id": "linies-gener-2027",
+      "inici": "2026-12-29",
+      "fi": "2027-03-31",
+      "text": {
+        "va": "Des del 7 de gener hi ha línies noves d’autobús: Oliva–Gandia, Pego–Oliva–Gandia i Vilallonga–Oliva.",
+        "es": "Desde el 7 de enero hay líneas nuevas de autobús: Oliva–Gandia, Pego–Oliva–Gandia y Vilallonga–Oliva.",
+        "en": "New bus lines from 7 January: Oliva–Gandia, Pego–Oliva–Gandia and Vilallonga–Oliva."
+      },
+      "enllac": {
+        "url": "horaris/",
+        "text": { "va": "Mira els horaris", "es": "Mira los horarios", "en": "See the timetables" }
+      }
+    }
+  ]
 }

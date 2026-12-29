@@ -46,11 +46,29 @@
       x.arestes.every((v, i) => Number.isSafeInteger(v) && v >= 0 && (i % 3 === 2 || v < n));
   }
 
+  // L'enllaç d'un avís pot ser una pàgina de l'app («horaris/») o una adreça web.
+  const enllac = (x) => x == null || (textInterficie(x.text) && (adrecaWeb(x.url) || (text(x.url) && /^[\w#][\w/#.?=-]*$/.test(x.url))));
+
+  // Una passada té una hora per parada, en ordre; la nota ha de referir-se a una hora de la taula.
+  const sentit = (x) => llista(x?.parades, text) && x.parades.length >= 2 && x.passades?.length > 0 &&
+    llista(x.passades, (p) => hores(p) && p.length === x.parades.length && p.every((h, i) => !i || p[i - 1] < h)) &&
+    (x.nota == null || (textInterficie(x.nota.text) && x.passades.some((p) => p.includes(x.nota.hora))));
+  const DIES = ['laborables', 'festius', 'laborables_no_estiu', 'festius_no_estiu', 'estiu'];
+
+  function linies(x) {
+    return data(x?.inici) && textInterficie(x.font?.titol) && adrecaWeb(x.font.url) && data(x.font.comprovat) &&
+      ['cap_a_piles', 'des_de_piles'].every((s) => x.parades_oliva?.[s]?.length > 0 && llista(x.parades_oliva[s], nomParada)) &&
+      x.linies?.length > 0 && llista(x.linies, (l) => /^[\w-]+$/.test(l?.id ?? '') &&
+        [l.codi, l.anunciada, l.pagines, l.nom].every(text) && textInterficie(l.per) && textInterficie(l.detall) &&
+        l.horaris?.length > 0 && llista(l.horaris, (h) => DIES.includes(h?.dies) && h.sentits?.length > 0 && llista(h.sentits, sentit)));
+  }
+
   const validadors = new Map([
     ['data/servei.json', servei],
     ['data/festius.json', (x) => (x?.comprovat == null || data(x.comprovat)) &&
       llista(x?.festius, (f) => data(f?.data) && textInterficie(f.nom))],
-    ['data/avisos.json', (x) => llista(x?.avisos, (a) => datesOrdenades(a?.inici, a?.fi) && textInterficie(a.text))],
+    ['data/avisos.json', (x) => llista(x?.avisos, (a) => datesOrdenades(a?.inici, a?.fi) && textInterficie(a.text) && enllac(a.enllac))],
+    ['data/linies.json', linies],
     ['data/recorregut.geojson', recorregut],
     ['data/carrers.json', carrers],
   ]);

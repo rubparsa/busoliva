@@ -22,23 +22,24 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/lexend-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
-<a class="salta" href="#contingut" data-i18n="app.salta"></a>
+<a class="salta" href="#contingut" data-i18n="app.salta">Salta al contingut</a>
 <header class="capcalera">
   <div class="pagina capcalera-dins">
-    <a class="marca" href="#proper"><img class="icona-bus" src="icons/icona.svg" width="32" height="32" alt=""><span class="marca-textos"><span class="marca-text" data-i18n="app.titol"></span> <span class="marca-lloc">Oliva</span></span></a>
+    <a class="marca" href="#proper"><img class="icona-bus" src="icons/icona.svg" width="32" height="32" alt=""><span class="marca-textos"><span class="marca-text" data-i18n="app.titol">Bus poble ⇄ platja</span> <span class="marca-lloc">Oliva</span></span></a>
     <div class="eines-cap">
       <button type="button" id="ajustos-boto" class="boto-icona ajustos-boto" aria-expanded="false" aria-controls="ajustos"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><svg class="icona-lluna" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="icona-sol" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span class="aj-aa">Aa</span><span class="vh"> · </span><span class="vh" data-i18n="vis.titol"></span></button>
       <div id="ajustos" class="ajustos">
-      <button type="button" class="boto-icona" data-mode="contrast" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="etq-mode" data-i18n="vis.contrast"></span></button>
-      <button type="button" class="boto-icona" data-mode="text" aria-pressed="false"><span class="icona-text" aria-hidden="true">A<span>A</span></span><span class="etq-mode" data-i18n="vis.text"></span></button>
-      <button type="button" class="boto-icona" data-mode="fosc" aria-pressed="false"><svg class="icona-lluna" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="icona-sol" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="etq-mode" data-i18n="vis.fosc"></span></button>
+      <button type="button" class="boto-icona" data-mode="contrast" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="etq-mode" data-i18n="vis.contrast">Alt contrast</span></button>
+      <button type="button" class="boto-icona" data-mode="text" aria-pressed="false"><span class="icona-text" aria-hidden="true">A<span>A</span></span><span class="etq-mode" data-i18n="vis.text">Text gran</span></button>
+      <button type="button" class="boto-icona" data-mode="fosc" aria-pressed="false"><svg class="icona-lluna" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg><svg class="icona-sol" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="etq-mode" data-i18n="vis.fosc">Mode fosc</span></button>
       </div>
     <div class="idiomes">
-      <button type="button" id="idioma-boto" class="idioma-boto" aria-expanded="false" aria-controls="idioma-menu"><span class="vh" data-i18n="app.idioma"></span> <span id="idioma-actual"></span><svg class="caret" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>
+      <button type="button" id="idioma-boto" class="idioma-boto" aria-expanded="false" aria-controls="idioma-menu"><span class="vh" data-i18n="app.idioma">Idioma</span> <span id="idioma-actual"></span><svg class="caret" width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M0 0h10L5 6z" fill="currentColor"/></svg></button>
       <ul id="idioma-menu" class="idioma-menu" hidden>
         <li><button type="button" data-idioma="va" lang="ca-ES-valencia"><svg class="bandera" width="24" height="16" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#FCDD09"/><path fill="#DA121A" d="M7.5 2.22h22.5v2.22H7.5zM7.5 6.67h22.5v2.22H7.5zM7.5 11.11h22.5v2.22H7.5zM7.5 15.56h22.5v2.22H7.5z"/><rect width="7.5" height="20" fill="#0072CE"/></svg><span>Valencià</span></button></li>
         <li><button type="button" data-idioma="es" lang="es"><svg class="bandera" width="24" height="16" viewBox="0 0 30 20" aria-hidden="true" focusable="false"><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></svg><span>Español</span></button></li>
@@ -50,10 +51,10 @@
 </header>
 <div class="banner">
   <div class="pagina">
-    <p><strong data-i18n="banner.temporal"></strong> <span id="banner-gratuit" data-i18n="banner.gratuit"></span></p>
+    <p><strong data-i18n="banner.temporal">Servei especial i temporal per la DANA.</strong> <span id="banner-gratuit" data-i18n="banner.gratuit">Gratuït.</span></p>
   </div>
 </div>
-<div class="pagina">
+<div id="cos" class="pagina carregant">
   <div id="avisos"></div>
   <p id="estat-xarxa" class="avis" role="status" hidden></p>
   <div id="nova-versio" class="avis nova-versio" hidden>
@@ -74,9 +75,15 @@
 
     <section id="vista-proper" class="vista" aria-labelledby="t-proper" hidden>
       <h1 id="t-proper" tabindex="-1" data-i18n="proper.titol"></h1>
+      <button type="button" id="boto-ubicacio" class="boto boto-principal">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <span data-i18n="ubic.boto"></span>
+      </button>
+      <p class="nota" data-i18n="ubic.privacitat"></p>
+      <p id="ubic-estat" role="status"></p>
       <div id="proper" class="targeta" tabindex="-1">
         <p id="proper-parada" class="proper-parada"></p>
-        <p id="proper-sentit" class="sentit-etiqueta" hidden></p>
+        <p id="proper-sentit" class="proper-sentit" hidden></p>
         <p id="proper-cami" class="nota" hidden></p>
         <p id="proper-falten" class="proper-falten"></p>
         <p id="proper-compte" class="proper-compte"></p>
@@ -85,7 +92,6 @@
         <p id="ubic-apeu" hidden></p>
         <div id="proper-seguents" class="proper-seguents"></div>
         <p id="proper-estimat" class="nota" hidden></p>
-        <p class="nota" data-i18n="proper.noTempsReal"></p>
         <div class="accions">
           <button type="button" id="boto-favorita" class="boto" aria-pressed="false">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>
@@ -95,25 +101,15 @@
         </div>
         <p id="accions-estat" role="status"></p>
       </div>
-      <div id="vorera" class="vorera" hidden>
+      <button type="button" id="vorera" class="vorera" hidden>
         <span id="vorera-num" class="vorera-num" aria-hidden="true"></span>
-        <div>
-          <p><strong id="vorera-titol"></strong> <span id="vorera-sentit" class="sentit-etiqueta"></span></p>
-          <p id="vorera-cami" class="nota"></p>
-          <p id="vorera-nota" class="nota"></p>
-          <button type="button" id="vorera-boto" class="boto"></button>
-        </div>
-      </div>
+        <span class="vorera-text"><strong id="vorera-titol"></strong> <span id="vorera-sentit" class="vorera-sentit"></span> <span id="vorera-nota" class="nota"></span></span>
+        <span class="fletxa" aria-hidden="true"></span>
+      </button>
       <section id="favorites" aria-labelledby="t-favorites" hidden>
         <h2 id="t-favorites" data-i18n="fav.titol"></h2>
         <ul id="llista-favorites" class="llista-parades"></ul>
       </section>
-      <button type="button" id="boto-ubicacio" class="boto boto-principal">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-        <span data-i18n="ubic.boto"></span>
-      </button>
-      <p class="nota" data-i18n="ubic.privacitat"></p>
-      <p id="ubic-estat" role="status"></p>
       <div id="ubic-properes" hidden>
         <h2 data-i18n="ubic.properes"></h2>
         <ul id="llista-properes" class="llista-parades"></ul>
@@ -134,7 +130,6 @@
       <label for="anar-desti" data-i18n="anar.desti"></label>
       <select id="anar-desti"></select>
       <div id="anar-resultat" class="targeta" aria-live="polite" hidden></div>
-      <p class="nota" data-i18n="anar.nota"></p>
     </section>
 
     <section id="vista-horari" class="vista" aria-labelledby="t-horari" hidden>
@@ -157,7 +152,6 @@
 
     <section id="vista-linia" class="vista" aria-labelledby="t-linia" hidden>
       <h1 id="t-linia" tabindex="-1" data-i18n="linia.titol"></h1>
-      <p data-i18n="linia.intro"></p>
       <ol id="diagrama" class="diagrama"></ol>
     </section>
 
