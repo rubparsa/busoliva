@@ -4,7 +4,7 @@
 // - Tessel·les del mapa i altres orígens: no es toquen (van directes a la xarxa).
 importScripts('js/valida-dades.js');
 
-const VERSIO = '22';
+const VERSIO = '23';
 const CAU_APP = 'busoliva-app-' + VERSIO;
 const CAU_DADES = 'busoliva-dades';
 const APP = [
