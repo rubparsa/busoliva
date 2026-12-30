@@ -26,7 +26,7 @@ export const TEXTOS_HORARIS = {
     'h.des_de_piles': 'Venint de Gandia o de Vilallonga, i per a anar a Pego',
     'h.fonts': "D'on ixen estos horaris",
     'h.pagines': 'Pàgines: {pagines}.',
-    'h.noOficial': "Esta pàgina no és oficial. Consultada l'última vegada el {data}.",
+    'h.noOficial': 'Esta pàgina no és oficial.',
   },
   es: {
     'h.titol': 'Horarios de los autobuses de Oliva',
@@ -53,7 +53,7 @@ export const TEXTOS_HORARIS = {
     'h.des_de_piles': 'Viniendo de Gandia o de Vilallonga, y para ir a Pego',
     'h.fonts': 'De dónde salen estos horarios',
     'h.pagines': 'Páginas: {pagines}.',
-    'h.noOficial': 'Esta página no es oficial. Consultada por última vez el {data}.',
+    'h.noOficial': 'Esta página no es oficial.',
   },
   en: {
     'h.titol': 'Oliva bus timetables',
@@ -80,6 +80,6 @@ export const TEXTOS_HORARIS = {
     'h.des_de_piles': 'Coming from Gandia or Vilallonga, and to go to Pego',
     'h.fonts': 'Where these times come from',
     'h.pagines': 'Pages: {pagines}.',
-    'h.noOficial': 'This page is not official. Last checked on {data}.',
+    'h.noOficial': 'This page is not official.',
   },
 };

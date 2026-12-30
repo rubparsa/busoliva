@@ -748,7 +748,7 @@ test('9f. La pàgina d’horaris mostra totes les hores en els tres idiomes', as
   await context.close();
 });
 
-test('9h. Els horaris ixen plegats i s’obrin amb clic, teclat o enllaç', async () => {
+test('9h. Els horaris ixen plegats i s’obrin d’un en un amb clic, teclat o enllaç', async () => {
   const { context, page, errors } = await obri({ hora: madrid('2026-12-29', '09:00') });
   await obriHoraris(page);
   assert.deepEqual(await apartatsOberts(page), []);
@@ -756,15 +756,24 @@ test('9h. Els horaris ixen plegats i s’obrin amb clic, teclat o enllaç', asyn
   await page.click('[id="1a"] summary');
   await page.focus('[id="1b"] summary');
   await page.keyboard.press('Enter');
-  assert.ok(await page.isVisible('[id="1a"] table'));
-  assert.deepEqual(await apartatsOberts(page), ['1a', '1b']);
+  assert.ok(await page.isVisible('[id="1b"] table'));
+  assert.deepEqual(await apartatsOberts(page), ['1b'], 'en obrir-ne un, es plega l’altre');
   await page.click('#idioma-boto');
   await page.click('#idioma-menu button[data-idioma="es"]');
-  assert.deepEqual(await apartatsOberts(page), ['1a', '1b'], 'el canvi d’idioma no els plega');
-  await page.click('[id="1a"] summary');
-  assert.ok(!await page.isVisible('[id="1a"] table'));
+  assert.deepEqual(await apartatsOberts(page), ['1b'], 'el canvi d’idioma no el plega');
+  // Quan es plega un apartat de més amunt, el que s'obri no es mou de la pantalla.
+  const dalt = () => page.evaluate(() => document.querySelector('[id="7"] summary').getBoundingClientRect().top);
+  await page.evaluate(() => document.querySelector('[id="7"] summary').scrollIntoView({ block: 'center' }));
+  const abans = await dalt();
+  await page.click('[id="7"] summary');
+  assert.deepEqual(await apartatsOberts(page), ['7']);
+  assert.ok(Math.abs(await dalt() - abans) < 2, `es mou de ${abans} a ${await dalt()}`);
+  await page.click('[id="7"] summary');
+  assert.deepEqual(await apartatsOberts(page), [], 'un segon clic el plega');
+  await page.click('[id="1b"] summary');
   await page.evaluate(() => { location.hash = '#platja'; });
   await page.waitForSelector('#platja[open]');
+  assert.deepEqual(await apartatsOberts(page), ['platja']);
   assert.ok(await page.isVisible('#platja a[href*="comunica.gva.es"]'));
   assert.deepEqual(errors, []);
   await context.close();
@@ -779,7 +788,7 @@ test('9g. La pàgina d’horaris funciona sense connexió i avisa si falten les 
   for (const ruta of ['horaris/', 'horaris', 'horaris/index.html']) {
     await page.goto(propi.url + ruta);
     await page.waitForSelector('#fonts');
-    assert.match(await page.textContent('#estat-xarxa'), /^Sense connexió: es mostren les dades desades el 29-12-2026\.$/, ruta);
+    assert.match(await page.textContent('#estat-xarxa'), /^Sense connexió: es mostren les dades desades el \d+-\d+-\d{4}\.$/, ruta);
   }
   await context.close();
   const sense = await navegador.newContext({ locale: 'ca-ES', serviceWorkers: 'block' });

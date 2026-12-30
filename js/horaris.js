@@ -70,7 +70,7 @@ function fonts(sv, ls) {
   return '<section class="fonts-h" id="fonts"><h2>' + e('h.fonts') + '</h2><ul>' +
     font(idioma() === 'es' ? sv.font.url.es : sv.font.url.va, h('h.platjaNom') + ': ' + t('banner.font')) +
     font(ls.font.url, text(ls.font.titol), e('h.pagines', { pagines: ls.linies.flatMap((l) => l.pagines.split(', ')).sort((a, b) => a - b).join(', ') })) +
-    '</ul><p>' + e('h.noOficial', { data: data(ls.font.comprovat) }) + '</p></section>';
+    '</ul><p>' + e('h.noOficial') + '</p></section>';
 }
 
 // Amb text gran, les taules amb més pobles poden no cabre: es desplacen dins del seu
@@ -100,11 +100,20 @@ function pinta() {
   ajustaTaules();
 }
 
+// Només hi ha un apartat obert alhora. El que s'obri es queda on era en la pantalla,
+// encara que se'n plegue un de més amunt.
+function obri(apartat) {
+  const dalt = apartat.getBoundingClientRect().top;
+  document.querySelectorAll('.linia-h[open]').forEach((el) => { el.open = el === apartat; });
+  apartat.open = true;
+  window.scrollBy(0, apartat.getBoundingClientRect().top - dalt);
+}
+
 // Els apartats ixen plegats: horaris/#1a obri el de la línia 1A i hi va.
 function obriEnllacat() {
   const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (!el) return;
-  if (el.matches('.linia-h')) el.open = true;
+  if (el.matches('.linia-h')) obri(el);
   el.scrollIntoView();
 }
 
@@ -136,6 +145,13 @@ async function inicia() {
   window.addEventListener('hashchange', obriEnllacat);
   // Una taula plegada no té amplària: es mesura en obrir l'apartat («toggle» no bombolleja).
   document.addEventListener('toggle', ajustaTaules, true);
+  // El teclat (Retorn i espai) també genera un clic en el «summary».
+  $('#contingut-horaris').addEventListener('click', (ev) => {
+    const apartat = ev.target.closest('.linia-h > summary')?.parentElement;
+    if (!apartat || apartat.open) return;
+    ev.preventDefault();
+    obri(apartat);
+  });
   document.addEventListener('click', (ev) => { if (ev.target.closest?.('[data-mode]')) ajustaTaules(); });
   try {
     const [servei, linies] = await Promise.all([carrega('servei'), carrega('linies')]);

@@ -7,7 +7,7 @@
       "en": "CV-114 La Safor Sud public service project (Generalitat Valenciana, June 2023; in Spanish)"
     },
     "url": "https://mediambient.gva.es/documents/20081096/168083748/2023+0609_Proj+Def+CV-114+La+Safor+Sud_firmado_Anon.pdf/b8b76e48-acef-f811-3f47-a51c2763477a?t=1785496360276",
-    "comprovat": "2026-12-29"
+    "comprovat": "2026-12-30"
   },
   "parades_oliva": {
     "cap_a_piles": [
@@ -68,9 +68,9 @@
         "en": "Via Piles, Miramar, Guardamar de la Safor and Daimús."
       },
       "detall": {
-        "va": "A Gandia para a l’Hospital Francesc de Borja, l’avinguda de la Vital, la plaça Major i l’estació.",
-        "es": "En Gandia para en el Hospital Francesc de Borja, la avenida de la Vital, la plaza Mayor y la estación.",
-        "en": "In Gandia it stops at the Francesc de Borja Hospital, Avinguda de la Vital, Plaça Major and the station."
+        "va": "A Gandia para a l’Hospital Francesc de Borja, l’avinguda de la Vital, el C.C. Plaza Mayor i l’estació.",
+        "es": "En Gandia para en el Hospital Francesc de Borja, la avenida de la Vital, el C.C. Plaza Mayor y la estación.",
+        "en": "In Gandia it stops at the Francesc de Borja Hospital, Avinguda de la Vital, the Plaza Mayor shopping centre and the station."
       },
       "horaris": [
         {
@@ -141,9 +141,9 @@
         "en": "Via Piles, l’Alqueria de la Comtessa, Palmera and Bellreguard."
       },
       "detall": {
-        "va": "A Gandia para a l’Hospital Francesc de Borja, l’avinguda de la Vital, la plaça Major i l’estació.",
-        "es": "En Gandia para en el Hospital Francesc de Borja, la avenida de la Vital, la plaza Mayor y la estación.",
-        "en": "In Gandia it stops at the Francesc de Borja Hospital, Avinguda de la Vital, Plaça Major and the station."
+        "va": "A Gandia para a l’Hospital Francesc de Borja, l’avinguda de la Vital, el C.C. Plaza Mayor i l’estació.",
+        "es": "En Gandia para en el Hospital Francesc de Borja, la avenida de la Vital, el C.C. Plaza Mayor y la estación.",
+        "en": "In Gandia it stops at the Francesc de Borja Hospital, Avinguda de la Vital, the Plaza Mayor shopping centre and the station."
       },
       "horaris": [
         {
